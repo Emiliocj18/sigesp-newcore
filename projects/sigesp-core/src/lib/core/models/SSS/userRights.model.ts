@@ -1,4 +1,4 @@
-import { MBasicModel } from '../basic-model.model';
+import { MBasicModel, toNumber } from '../basic-model.model';
 import { IRights } from '../../interfaces/Seguridad'
 
 export class MRights extends MBasicModel {
@@ -8,6 +8,7 @@ export class MRights extends MBasicModel {
     public groupId: number = null;
     public componentId: number = null;
     public systemCode: string = null;
+    public username: string = '';
     public admin: boolean = false;
     public insert: boolean = false;
     public update: boolean = false;
@@ -26,7 +27,7 @@ export class MRights extends MBasicModel {
     public contabilizar: boolean=false;
     public revcontabilizar: boolean=false;
     public anular_c: boolean=false;
-    public revanular_c:  boolean=false;      
+    public revanular_c:  boolean=false;
     public children: MRights[] = [];
     public icon: string = '';
     public componentName: string = '';
@@ -39,10 +40,11 @@ export class MRights extends MBasicModel {
 
         if (right) {
 
-            this.userId = right.id_usuario ? parseInt(right.id_usuario.toString()) : null;
-            this.groupId = right.id_grupo ? parseInt(right.id_grupo.toString()) : null;
-            this.componentId = parseInt(right.id_component.toString());
+            this.userId = right.id_usuario != null ? toNumber(right.id_usuario) : null;
+            this.groupId = right.id_grupo != null ? toNumber(right.id_grupo) : null;
+            this.componentId = toNumber(right.id_component);
             this.systemCode = right.codsis;
+            this.username = right.codusu ?? '';
             this.admin = right.administrador == "1";
             this.insert = right.insertar == "1";
             this.update = right.actualizar == "1";
@@ -50,8 +52,8 @@ export class MRights extends MBasicModel {
             this.delete = right.eliminar == "1";
             this.cancel = right.anular == "1";
             this.download = right.descargar == "1";
-            this.executeProcess = right.ejecutar__procesar_ == "1";
-            this.sendEmail = right.enviar__correo_ == "1";
+            this.executeProcess = right.ejecutar == "1";
+            this.sendEmail = right.enviar == "1";
             this.print = right.imprimir == "1";
             this.visible = right.visible == "1";
             this.aprobar = right.aprobar == "1";
@@ -62,12 +64,12 @@ export class MRights extends MBasicModel {
             this.revcontabilizar = right.revcontabilizar == "1";
             this.anular_c = right.anular_c == "1";
             this.revanular_c = right.revanular_c == "1";
-            this.children = right.children.map(e => new MRights(e));
-            this.icon = right.icono;
-            this.id = parseInt(right.id.toString());
-            this.componentName = right.nomcom;
-            this.fatherId = right.id_padre ? parseInt(right.id_padre.toString()): null;
-            
+            this.children = right.children ? right.children.map(e => new MRights(e)) : [];
+            this.icon = right.icono ?? '';
+            this.id = toNumber(right.id_derecho_usuario ?? right.id_derecho_grupo, 0);
+            this.componentName = right.nomcom ?? '';
+            this.fatherId = right.id_padre != null ? toNumber(right.id_padre) : null;
+
         } else {
             this.isNew = true;
         }
@@ -76,37 +78,31 @@ export class MRights extends MBasicModel {
 
     public interface(): IRights{
         return {
-            actualizar: this.update ? "1" : "0",
-            administrador: this.admin ? "1" : "0",
-            anular: this.cancel ? "1" : "0",
-            children: this.children.map(e => e.interface()),
-            codsis: this.systemCode,
-            consultar: this.get ? "1" : "0",
-            descargar: this.download ? "1" : "0",
-            ejecutar__procesar_: this.executeProcess ? "1" : "0",
-            eliminar: this.delete ? "1" : "0",
-            enviar__correo_: this.sendEmail ? "1" : "0",
             id_component: this.componentId,
-            id_empresa: 0,
-            imprimir: this.print ? "1" : "0",
-            insertar: this.insert ? "1" : "0",
-            visible: this.visible ? "1" : "0",
-            aprobar: this.aprobar ? "1" : "0",
-            revaprobar: this.revaprobar ? "1" : "0",
-            anular_sc: this.anular_sc ? "1" : "0",
-            revanular_sc: this.revanular_sc ? "1" : "0",
-            contabilizar: this.contabilizar ? "1" : "0",
-            revcontabilizar: this.revcontabilizar ? "1" : "0",
-            anular_c: this.anular_c ? "1" : "0",
-            revanular_c: this.revanular_c ? "1" : "0",
-            codusu: '---',
-            id_grupo: this.groupId,
-            id_usuario: this.userId,
-            icono: this.icon,
-            id: this.id,
-            nomcom: this.componentName,
-            id_padre: this.fatherId,
-            isNew: this.isNew ? "1" : "0"
+            codsis: this.systemCode,
+            codusu: this.username,
+            administrador: this.admin ? '1' : '0',
+            insertar: this.insert ? '1' : '0',
+            actualizar: this.update ? '1' : '0',
+            consultar: this.get ? '1' : '0',
+            eliminar: this.delete ? '1' : '0',
+            anular: this.cancel ? '1' : '0',
+            descargar: this.download ? '1' : '0',
+            ejecutar: this.executeProcess ? '1' : '0',
+            enviar: this.sendEmail ? '1' : '0',
+            imprimir: this.print ? '1' : '0',
+            visible: this.visible ? '1' : '0',
+            aprobar: this.aprobar ? '1' : '0',
+            revaprobar: this.revaprobar ? '1' : '0',
+            anular_sc: this.anular_sc ? '1' : '0',
+            revanular_sc: this.revanular_sc ? '1' : '0',
+            contabilizar: this.contabilizar ? '1' : '0',
+            revcontabilizar: this.revcontabilizar ? '1' : '0',
+            anular_c: this.anular_c ? '1' : '0',
+            revanular_c: this.revanular_c ? '1' : '0',
+            id_padre: this.fatherId ?? 0,
+            id_grupo: this.groupId ?? undefined,
+            id_usuario: this.userId ?? undefined,
         }
     }
 

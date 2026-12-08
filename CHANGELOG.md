@@ -1,20 +1,47 @@
 # Changelog
 
-## Unreleased
+## 6.0.0 - Adaptación a SigespV5
 
-- Paquete renombrado a `@sigespv5/sigesp-core`. Se conserva la versión `5.0.0`
-  y no hay cambios funcionales.
-- **Limpieza de alcance (breaking change).** La API pública se reduce al dominio
-  de Seguridad (SSS) y a las utilidades compartidas. Se eliminan modelos,
-  interfaces y métodos de CFG, CXP, RPC, SCB, SCG, SFV, SIV, SNO, SOC, SPG y
-  STB. Se conservan los modelos SSS (`MUsuario`, `MUserDetail`,
-  `MUsuarioSistema`, `MGroup`, `MComponent`, `MRights`, `MUserPermit`, `MSistema`,
-  `MLog`, `MConfigSSS`), `SIGESP_CRYPTO_CONFIG`, `SharedModule` y los helpers de
-  sesión, cifrado, notificaciones y diálogos.
-- El artefacto `5.0.0` se regeneró; los consumidores deben reinstalar el tarball
-  (la versión no cambió).
+### Breaking changes
 
-## 5.0.0 - Angular 22
+- **`sss_*` alineado al esquema SigespV5.** `id_empresa` sale de los modelos de
+  tablas hijas: `MLog`, `IRights` y `MUsuarioSistema.dataInterface()` ya no lo
+  envían. Solo se conserva donde la columna existe (`sss_usuario`,
+  `sss_grupo`, `sss_config`, `sss_permiso_interno`).
+- **Nombres canónicos de columna.** `IRights.ejecutar__procesar_` pasa a
+  `ejecutar` y `enviar__correo_` a `enviar`; `IUserPermit.id_permiso` pasa a
+  `id_permiso_interno`; `MUsuarioSistema.estausSistema` pasa a `estSistema`.
+- **`IComponent`**: la clave de transporte `new` se reemplaza por `isNew`
+  (boolean) y se mapea la columna real `visible`.
+- **`SigespService.getSistemas()`** ahora consume `GET /queries/sss/sistemas`
+  (JSON plano de Nest) y devuelve `Observable<MUsuarioSistema[]>`; ya no
+  envuelve en `IResponse` ni entrega `MSistema[]`.
+- **`SigespService.getJsonMenu(sistema)`** consume `GET /queries/sss/menu` y ya
+  no recibe `id_usuario`: el backend lo resuelve desde el JWT.
+- **`getPerfilSistema()` eliminado** (duplicaba `getSistemas()`).
+  `getPerfilNoComponent()` queda obsoleto y delega en `getJsonMenu()`.
+- **`MUserDetail`** separa proyecciones: `toUsuario()` (`sss_usuario`),
+  `toPersonal()` (`sno_personal`) y `turnToInterface()` (lectura con JOIN). La
+  contraseña deja de transportarse en las lecturas.
+
+### Otros cambios
+
+- `MRights` usa `id_derecho_usuario` / `id_derecho_grupo`, admite flags
+  `smallint` y normaliza `id_padre` a `0`.
+- `MSistema` expone `id_sistema`, `dataInterface()` ya no invierte
+  `codsis`↔`nomsis`, y `MUsuarioSistema` toma la URL de `SSO_MODULE_URLS`.
+- `MGroup` y `MConfigSSS` incorporan `idEmpresa` (`NOT NULL` en V5).
+  `MConfigSSS` gana `interface()`.
+- `getHttpHeaders()` falla explícitamente sin sesión; `saveUser()` ya no
+  persiste la contraseña de la conexión en `sessionStorage`.
+- `MUsuario` queda marcado `@deprecated`: con Nest la identidad sale de
+  `POST /login/connect` + JWT.
+- Specs de mapeo fila→modelo para `MRights`, `MComponent`, `MUserDetail`,
+  `MSistema` y `MUsuarioSistema`.
+- Endpoints sin equivalente en Nest (`config`, `componentes`, `derechos`,
+  `log`, `usuarios/:id`) quedan marcados `@deprecated` sobre el contrato legado.
+
+## 5.0.0 - Limpieza de alcance y Angular 22
 
 ### Breaking changes
 
@@ -30,6 +57,9 @@
 
 ### Otros cambios
 
+- Limpieza de alcance: la API pública se reduce al dominio de Seguridad (SSS) y
+  a las utilidades compartidas. Se eliminan modelos, interfaces y métodos de
+  CFG, CXP, RPC, SCB, SCG, SFV, SIV, SNO, SOC, SPG y STB.
 - `@angular/animations` deja de ser dependencia del paquete.
 - `@angular/platform-browser` pasa a ser peer dependency.
 - Tipados publicados en `types/` (ng-packagr 22).

@@ -21,7 +21,7 @@ export { customPaginator } from './lib/shared/material/customPaginator';
 
 // Modelos SSS
 export { MUsuario } from './lib/core/models/SSS/user.model';
-export { MUserDetail } from './lib/core/models/SSS/userDetail.model';
+export { MUserDetail, IUserPersonal } from './lib/core/models/SSS/userDetail.model';
 export { MRights } from './lib/core/models/SSS/userRights.model';
 export { MUserPermit } from './lib/core/models/SSS/userPermit.model';
 export { MGroup } from './lib/core/models/SSS/group.model';
@@ -39,6 +39,7 @@ export {
     IRights,
     IUserPermit,
     ILog,
+    Flag,
 } from './lib/core/interfaces/Seguridad';
 export { ISistema, IUsuarioSistema } from './lib/core/interfaces/Sistema';
 export { IConexion } from './lib/core/interfaces/Usuario';

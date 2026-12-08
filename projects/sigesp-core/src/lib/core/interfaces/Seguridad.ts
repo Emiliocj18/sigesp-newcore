@@ -1,122 +1,139 @@
-//import { Timestamp } from "rxjs/internal/operators/timestamp";
-import { Timestamp } from 'rxjs';
+// 0/1 tal como lo entrega el PHP legado ('0'/'1') y el backend Nest (smallint).
+export type Flag = '0' | '1' | 0 | 1;
 
-export interface IConfigSSS{
-    id_empresa: string,
-    id_sss: string,
-    tiemaxesp: string,
-    nromaxclvinv: string,
-    blousuclvinv: string
+export interface IConfigSSS {
+    id_empresa: number | string;
+    id_sss: number | string;
+    tiemaxesp: number | string;
+    nromaxclvinv: number | string;
+    blousuclvinv: number | string;
 }
 
-export interface IUserDetail{
-    id_usuario: string,
-    id_enterprise:string,
-    apeusu: string,
-    cedusu: string,
-    codusu: string,
-    emausu: string,
-    estusu: string,
-    fecblousu: string,
-    feccampwd: string,
-    fecnac: string,
-    fecregusu: string,
-    fotusu: string,
-    id_empresa: string,
-    nomusu: string,
-    obsusu: string,
-    pwdusu: string,
-    telusu: string,
-    usuadm: string,
-    ultcon:string,
-    id_personal:string,
-    cedper?:string,
-    derechos?: IRights[]
+/**
+ * Contrato de `sss_usuario`. Las columnas propias son obligatorias; los campos
+ * derivados por JOIN con `sno_personal` (nomusu, apeusu, cedusu, emausu,
+ * telusu, fecnac, cedper) o `cfg_lineenterprise` (id_enterprise) solo llegan en
+ * lecturas.
+ */
+export interface IUserDetail {
+    id_usuario?: number | string;
+    id_empresa?: number | string;
+    codusu: string;
+    estusu: string;
+    fecblousu?: string;
+    feccampwd?: string;
+    fecregusu?: string;
+    fotusu?: string;
+    obsusu?: string;
+    usuadm?: number | string;
+    ultcon?: string;
+    id_personal?: number | string;
+    /** Solo escritura: nunca se devuelve al cliente. */
+    pwdusu?: string;
+    derechos?: IRights[];
+
+    // Derivados por JOIN
+    id_enterprise?: number | string;
+    nomusu?: string;
+    apeusu?: string;
+    cedusu?: string;
+    emausu?: string;
+    telusu?: string;
+    fecnac?: string;
+    cedper?: string;
 }
 
-export interface IGroup{
-    id_empresa: string,
-    id_grupo: string,
-    codgru: string,
-    nomgru: string,
-    estgru: string,
-    obsgru: string,
-    usuarios: IUserDetail[],
-    eliminados?: IUserDetail[],
-    derechos?: IRights[]
+export interface IGroup {
+    id_empresa: number | string;
+    id_grupo: number | string;
+    codgru: string;
+    nomgru: string;
+    estgru: string;
+    obsgru: string;
+    usuarios?: IUserDetail[];
+    eliminados?: IUserDetail[];
+    derechos?: IRights[];
 }
 
-export interface IComponent{
-    id_component: string,
-    codsis: string,
-    nomcom: string,
-    nomintcom: string,
-    url: string,
-    tipo: string,
-    icono: string,
-    orden: string,
-    id_padre: string,
-    children: IComponent[],
-    new?: string 
+export interface IComponent {
+    id_component?: number | string | null;
+    codsis: string;
+    nomcom: string;
+    nomintcom: string;
+    url: string;
+    tipo: number | string;
+    icono: string;
+    orden: number | string;
+    id_padre?: number | string | null;
+    visible?: number | string;
+    children?: IComponent[];
+    isNew?: boolean;
 }
 
-export interface IRights{
-    id_empresa: string | number,
-    id_usuario?: string | number,
-    id_grupo?: string | number,
-    id_component: string | number,
-    codsis: string,
-    codusu?: string,
-    administrador: string | number,
-    insertar: string | number,
-    actualizar: string | number,
-    consultar: string | number,
-    eliminar: string | number,
-    anular: string | number,
-    descargar: string | number,
-    ejecutar__procesar_: string | number,
-    enviar__correo_: string | number,
-    imprimir: string | number,
-    visible: string | number,
-    aprobar: string | number,
-    revaprobar: string | number,
-    anular_sc: string | number,
-    revanular_sc :string | number,
-    contabilizar: string | number,
-    revcontabilizar: string | number,
-    anular_c: string | number,
-    revanular_c:  string | number,
-    children: IRights[],
-    icono: string,
-    id: string | number,
-    nomcom: string,
-    id_padre: string | number,
-    isNew?: string | number
+export interface IRights {
+    id_derecho_usuario?: number;
+    id_derecho_grupo?: number;
+    id_usuario?: number;
+    id_grupo?: number;
+    id_component: number;
+    codsis: string;
+    /** NOT NULL en `sss_derechos_usuario`; redundante para auditoría. */
+    codusu?: string;
+    administrador: Flag;
+    insertar: Flag;
+    actualizar: Flag;
+    consultar: Flag;
+    eliminar: Flag;
+    anular: Flag;
+    descargar: Flag;
+    ejecutar: Flag;
+    enviar: Flag;
+    imprimir: Flag;
+    visible: Flag;
+    aprobar: Flag;
+    revaprobar: Flag;
+    anular_sc: Flag;
+    revanular_sc: Flag;
+    contabilizar: Flag;
+    revcontabilizar: Flag;
+    anular_c: Flag;
+    revanular_c: Flag;
+    /** `sss_derechos_*`: NOT NULL DEFAULT 0 */
+    id_padre?: number | string | null;
+    /** Metadatos de lectura del componente; no son columnas del derecho. */
+    children?: IRights[];
+    icono?: string;
+    nomcom?: string;
 }
 
-export interface IUserPermit{
-    codsis: string,
-    codintper: string,
-    activo: string,
-    id_permiso: string,
-    id_usuario: string,
-    nomusu: string,
-    apeusu: string,
-    codusu: string,
-    descripcion: string,
-    id_record: string,
-    isNew?: string
+export interface IUserPermit {
+    codsis: string;
+    codintper: string;
+    activo: Flag;
+    id_permiso_interno?: number;
+    id_usuario?: number | string | null;
+    id_empresa: number;
+    id_enterprise: number;
+    perfiscal: number;
+    tippro: string;
+    nomusu?: string | null;
+    apeusu?: string | null;
+    codusu?: string | null;
+    descripcion?: string;
+    id_record?: number | string;
+    isNew?: boolean;
 }
 
-export interface ILog{
-    id_usuario : number,
-    id_component : number,
-    codsis: string,
-    evento: string,
-    deslog: string,
-    equlog: string,
-    fecsys?: string,
-    feclog?: string,
-    id_empresa?: number, 
-    id_log?: string
+export interface ILog {
+    id_usuario: number;
+    id_component: number;
+    codsis: string;
+    evento: string;
+    deslog: string;
+    equlog: string;
+    /** `sss_log.fecsys`: timestamp */
+    fecsys?: string;
+    /** `sss_log.feclog`: date */
+    feclog?: string;
+    id_log?: number | string;
 }

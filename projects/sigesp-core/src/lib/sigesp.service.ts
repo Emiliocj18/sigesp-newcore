@@ -7,11 +7,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import Swal from 'sweetalert2';
 import { MUsuario } from './core/models/SSS/user.model';
-import { MSistema, MUsuarioSistema } from './core/models/SSS/sistema';
+import { MUsuarioSistema } from './core/models/SSS/sistema';
 import { MConfigSSS } from './core/models/SSS/securityConfiguration.model';
 import { MComponent } from './core/models/SSS/component.model';
 import { MLog } from './core/models/SSS/log.model';
-import { IConexion } from './core/interfaces/Usuario';
+import { IConexion, IConexionDB } from './core/interfaces/Usuario';
+import { IUsuarioSistema } from './core/interfaces/Sistema';
 import { IResponse } from './core/interfaces/Response';
 import { ICatalogo, filterData } from './core/interfaces/Catalogo';
 import { SIGESP_CRYPTO_CONFIG, SigespCryptoConfig } from './core/tokens/sigesp-crypto.config';
@@ -71,6 +72,7 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
     /**
      * @description Obtiene las configuraciones de Seguridad
+     * @deprecated El backend Nest aún no expone `GET /queries/sss/config`.
      * @return Observable<IResponse>
      * @author Carlos Albornoz
      */
@@ -90,6 +92,10 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
     }
 
 
+    /**
+     * @description Obtiene los componentes (árbol de menú) del sistema
+     * @deprecated El backend Nest aún no expone `GET /queries/sss/componentes`.
+     */
     public getComponents(systemCode: string = null, permit: boolean): Observable<IResponse>{
 
       return this.http.get<IResponse>(
@@ -380,16 +386,16 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
   
     /**
-     * @description Obtiene los sistemas activas
-     * @return Observable<MSistema>
+     * @description Obtiene los sistemas activos asignados al usuario del token
+     * @return Observable<MUsuarioSistema[]>
      * @author Carlos Albornoz
      */
-    public getSistemas(): Observable<MSistema[]> {
-      return this.http.get<MSistema>(`${this.URL}/dao/sss/sistemas_dao.php`,
+    public getSistemas(): Observable<MUsuarioSistema[]> {
+      return this.http.get<IUsuarioSistema[]>(`${this.URL}/queries/sss/sistemas`,
       { headers: this.getHttpHeaders() }).pipe(
         retry(3),
-        catchError(this.handlerError),
-        map((res: any) => res.data.map(e => new MSistema(e)))
+        map((rows: IUsuarioSistema[]) => (rows ?? []).map(e => new MUsuarioSistema(e))),
+        catchError(this.handlerError)
       );
     }
 
@@ -397,6 +403,7 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
     /**
      * @description Obtiene un Usuario segun su ID
+     * @deprecated El backend Nest solo expone el listado `GET /queries/sss/usuarios`.
      * @return Observable<IResponse>
      * @author Carlos Albornoz
      */
@@ -416,9 +423,13 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
  
 
 
+    /**
+     * @description Verifica un flag de permiso del componente actual
+     * @deprecated El backend Nest aún no expone `GET /queries/sss/derechos`.
+     */
     public userHasRights(column:'administrador' | 'insertar' | 'actualizar' | 'consultar' 
-    | 'eliminar' | 'anular' |'descargar' | 'ejecutar__procesar_' | 'imprimir' 
-    | 'enviar__correo_' | 'visible'){
+    | 'eliminar' | 'anular' |'descargar' | 'ejecutar' | 'imprimir' 
+    | 'enviar' | 'visible'){
 
       return this.http.get<IResponse>(
         `${this.URL}/dao/sss/derechos_usuario_dao.php?idComponent=${
@@ -438,8 +449,10 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
      * @author Miguel Ramírez
      * @date-update: 15-06-2022 
      */
-    public getHttpHeaders(type?:string): HttpHeaders { 
-      !type? type='application/json':'';      
+    public getHttpHeaders(type:string = 'application/json'): HttpHeaders { 
+      if (!this.usuarioActivo?.token) {
+        throw new Error('No hay sesión activa: falta el token del usuario');
+      }
       const headers = new HttpHeaders({
         'Content-Type': type,
         'Authorization': `${this.usuarioActivo.token}`
@@ -549,8 +562,11 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
     public saveUser(data: IConexion): void {
       this.usuarioActivo = new MUsuario(data.usuario);
       this.URL = data.servidor;
-      let encryptedUser: string = btoa(JSON.stringify(data));
-      sessionStorage.setItem('user', encryptedUser);
+      const session: IConexion = {
+        servidor: data.servidor,
+        usuario: { ...data.usuario, conexionDB: stripDbPassword(data.usuario.conexionDB) }
+      };
+      sessionStorage.setItem('user', btoa(JSON.stringify(session)));
     }
 
 
@@ -595,58 +611,33 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
     }
 
 
-    private handlerError(error: HttpErrorResponse): any {
+    private handlerError(error: HttpErrorResponse): Observable<never> {
       return throwError('Ocurrió un error')
     }
 
 
        /**
-       * @description Obtiene el Json Sistemas para el usuario definido segun su permisologia del Sistema
-       * @return Json data
-       * @author Ing. Dimaly Crespo
-       */
-       public getPerfilSistema(idUsuario:number ){
-        return this.http.get(`${this.URL}/dao/sss/sistemas_dao.php?usuario=${idUsuario}`,
-        { headers: this.getHttpHeaders() }).pipe(          
-          map((res: any) => { 
-            if(res.data.length>0){
-              res.data = res.data.map(e => new MUsuarioSistema(e));  
-            }
-            return res;     
-           })
-          
-        );
-      
-   }
-
-
-  
-       /**
-       * @description Obtiene el Json Menu para el usuario definido segun su permisologia del Sistema
+       * @description Obtiene el Json Menu para el usuario del token segun su permisologia del Sistema
+       * @deprecated El backend resuelve el usuario desde el JWT; usa `getJsonMenu(sistema)`.
        * @return Json data
        * @author Ing. Wilmer Briceno
        */
-          public getPerfilNoComponent(id_usuario:number,sistema:string, nameComponent: string ){
-            return this.http.get(`${this.URL}/dao/sss/derechos_usuario_dao.php?id_usuario=${id_usuario}&sistema=${sistema}&namecomponent=${nameComponent}`,
-            { headers: this.getHttpHeaders() }).pipe(          
-              map((res: any) => { 
-                 return res;
-               })
-            );
-          
+          public getPerfilNoComponent(sistema:string){
+            return this.getJsonMenu(sistema);
        }
 
   
        /**
-       * @description Obtiene el Json Menu para el usuario definido segun su permisologia del Sistema
+       * @description Obtiene el Json Menu para el usuario del token segun su permisologia del Sistema
+       * @param sistema Código del sistema (codsis, 3 caracteres)
        * @return Json data
        * @author Ing. Wilmer Briceno
        */
-        public getJsonMenu(id_usuario:number,sistema:string){
-          return this.http.get(`${this.URL}/dao/sss/menu_dao.php?id_usuario=${id_usuario}&sistema=${sistema}`,
+        public getJsonMenu(sistema:string){
+          return this.http.get(`${this.URL}/queries/sss/menu?sistema=${encodeURIComponent(sistema)}`,
           { headers: this.getHttpHeaders() }).pipe(          
             map((res: any) => { 
-               this.userMenu = res.data;
+               this.userMenu = res;
                return this.userMenu;
              })
           );
@@ -655,7 +646,8 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
 
          /**
-      * @description Obtiene el Json Menu para el usuario definido segun su permisologia del Sistema
+      * @description Registra una entrada de auditoría
+      * @deprecated El backend Nest aún no expone `POST /queries/sss/log`.
       * @return Json data
       * @author Ing. Wilmer Briceno
       */
@@ -733,11 +725,7 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
     return this.http.get("http://api.ipify.org/?format=json") 
     .pipe(
       catchError((err) => {
-        console.log('error caught in service')
-        console.error(err);
         sessionStorage.setItem('ip_adress', '127.0.0.1');
-        //Handle the error here
-
         return throwError(err);    //Rethrow it back to component
       })
     );
@@ -764,4 +752,12 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
   public getIpAdress(){
     this.ip_adress = sessionStorage.getItem('ip_adress');  
   }
+}
+
+/**
+ * Base64 no cifra: la contraseña de la conexión nunca debe persistirse en el
+ * navegador. Solo se conserva la identidad y el token.
+ */
+function stripDbPassword(conexion: IConexionDB): IConexionDB {
+  return conexion ? { ...conexion, password: '' } : conexion;
 }

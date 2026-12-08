@@ -29,10 +29,10 @@ Autenticación (una vez por máquina):
 npm login
 ```
 
-Instalación (línea 5.x, Angular 22):
+Instalación (línea 6.x, Angular 22):
 
 ```powershell
-npm install @sigespv5/sigesp-core@5.0.0
+npm install @sigespv5/sigesp-core@6.0.0
 ```
 
 Si el módulo sigue en Angular 20, usar la línea anterior del paquete antiguo:
@@ -98,6 +98,38 @@ personalizar el color, define en los estilos globales del consumidor:
   --mdc-snackbar-container-color: #c62828;
 }
 ```
+
+## Cambios 6.0.0 — esquema SigespV5
+
+Adapta modelos y servicio al esquema nuevo y al contrato JSON plano de Nest.
+Es un breaking change: cambian nombres de propiedades públicas y firmas del
+servicio.
+
+- `id_empresa` sale de los modelos de tablas hijas (`MLog`, `IRights`,
+  `MUsuarioSistema`).
+- `IRights`: `ejecutar__procesar_`→`ejecutar`, `enviar__correo_`→`enviar`,
+  `id`→`id_derecho_usuario`/`id_derecho_grupo`.
+- `IComponent`: `new`→`isNew` y se mapea `visible`.
+- `IUserPermit`: `id_permiso`→`id_permiso_interno` + `id_empresa`,
+  `id_enterprise`, `perfiscal`, `tippro`.
+- `getSistemas()` → `GET /queries/sss/sistemas`, `Observable<MUsuarioSistema[]>`.
+- `getJsonMenu(sistema)` → `GET /queries/sss/menu` (el usuario sale del JWT).
+- `getPerfilSistema()` eliminado; `getPerfilNoComponent()` obsoleto.
+
+### Modelo ↔ columna
+
+| Modelo | Tabla(s) | Notas |
+|---|---|---|
+| `MSistema` | `sss_sistema` | incluye `id_sistema` (serial) |
+| `MUsuarioSistema` | `sss_usuario_sistema` + `sss_sistema` | `url` la resuelve el backend desde `SSO_MODULE_URLS`, no `accsis` |
+| `MComponent` | `sss_componentes` | `id_component` serial, `visible` smallint |
+| `MRights` | `sss_derechos_usuario` / `sss_derechos_grupo` | flags `smallint`, `id_padre` default `0` |
+| `MGroup` | `sss_grupo` + `sss_grupo_usuario` | `id_empresa` NOT NULL |
+| `MUserDetail` | `sss_usuario` (+ `sno_personal` por JOIN) | `toUsuario()` / `toPersonal()` |
+| `MUserPermit` | `sss_permiso_interno` | `tippro` con CHECK |
+| `MConfigSSS` | `sss_config` | `id_empresa` NOT NULL |
+| `MLog` | `sss_log` | `feclog` date, `fecsys` timestamp |
+| `MUsuario` | — | obsoleto: payload de sesión del PHP legado |
 
 ## Cambios 5.0.0
 

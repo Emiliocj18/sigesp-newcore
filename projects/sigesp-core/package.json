@@ -1,6 +1,6 @@
 {
   "name": "@sigespv5/sigesp-core",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Core de SIGESP para Angular 22",
   "license": "UNLICENSED",
   "repository": {

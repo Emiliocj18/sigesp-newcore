@@ -6,11 +6,12 @@ Biblioteca compartida de SIGESP (`@sigespv5/sigesp-core`).
 
 | Paquete | Versión | Angular | Uso |
 |---|---|---|---|
-| `@sigespv5/sigesp-core` | `5.0.0` | 22 | `local_home` y módulos en Angular 22 |
+| `@sigespv5/sigesp-core` | `6.0.0` | 22 | `local_home` y módulos en Angular 22 |
 | `@emiliocj18/sigesp-core` | `4.0.0` | 20 | Módulos aún en Angular 20 (paquete anterior) |
 
-La versión `5.0.0` conserva el código actual; solo cambia la identidad del
-paquete. Aún no se ha publicado en el registry del equipo.
+La versión `6.0.0` adapta los modelos y el servicio al esquema `SigespV5` y al
+contrato del backend Nest. Es un breaking change respecto de `5.0.0`; ver
+`CHANGELOG.md`. Aún no se ha publicado en el registry del equipo.
 
 ## Alcance
 

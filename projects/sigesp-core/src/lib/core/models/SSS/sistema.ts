@@ -1,9 +1,10 @@
-import { MBasicModel } from '../basic-model.model';
+import { MBasicModel, toNumber } from '../basic-model.model';
 import { ISistema, IUsuarioSistema } from '../../interfaces/Sistema';
 import { MUserDetail } from './userDetail.model';
 
 export class MSistema extends MBasicModel{
 
+    public idSistema: number = 0;
     public nombre: string = null;
     public codigo: string = null;
     public estado: string = null;
@@ -14,13 +15,12 @@ export class MSistema extends MBasicModel{
     constructor(sis?: ISistema){
         super();
         if(sis){
+            this.idSistema = toNumber(sis.id_sistema, 0);
             this.nombre = sis.nomsis;
             this.codigo = sis.codsis;
             this.estado = sis.estsis;
             this.imagen =sis.imgsis;
-            if(sis.usuarios){
-                this.usuarios = sis.usuarios.map(e => new MUserDetail(e));    
-            }
+            this.usuarios = (sis.usuarios ?? []).map(e => new MUserDetail(e));
         } else{
             this.isNew=true;
         }
@@ -28,11 +28,12 @@ export class MSistema extends MBasicModel{
 
     public dataInterface():ISistema{
         return{
-            codsis: this.nombre,
-            nomsis: this.codigo,
+            id_sistema: this.idSistema,
+            codsis: this.codigo,
+            nomsis: this.nombre,
             estsis: this.estado,
             imgsis: this.imagen,
-            usuarios: this.usuarios.map(function(e){return e.turnToInterface()}),          
+            usuarios: this.usuarios.map(e => e.turnToInterface()),
         }
     }
 
@@ -42,28 +43,28 @@ export class MSistema extends MBasicModel{
 
 
 export class MUsuarioSistema extends MBasicModel{
-    public idEmpresa: number= 0; 
-    public idUsuario: number= 0; 
+    public idEmpresa: number= 0;
+    public idUsuario: number= 0;
     public codigoSistema: string= '';
-    public nombreSistema: string= ''; 
-    public estausSistema: number= 0; 
-    public imagenSistema: string= ''; 
-    public ruta: string= ''; 
-    public tipoSistema: number= 0; 
-   
+    public nombreSistema: string= '';
+    public estSistema: number= 0;
+    public imagenSistema: string= '';
+    public ruta: string= '';
+    public tipoSistema: number= 0;
+
 
     constructor(sis?: IUsuarioSistema){
         super();
         if(sis){
-            this.idEmpresa= +sis.id_empresa; 
-            this.idUsuario=+sis.id_usuario; 
+            this.idEmpresa= toNumber(sis.id_empresa, 0);
+            this.idUsuario= toNumber(sis.id_usuario, 0);
             this.codigoSistema=sis.codsis;
-            this.nombreSistema=sis.nomsis; 
-            this.estausSistema=+sis.estsis; 
-            this.imagenSistema=sis.imgsis; 
-            this.ruta=sis.accsis; 
-            this.tipoSistema=+sis.tipsis; 
-              
+            this.nombreSistema=sis.nomsis;
+            this.estSistema=toNumber(sis.estsis, 0);
+            this.imagenSistema=sis.imgsis;
+            // La URL del módulo la resuelve el backend (SSO_MODULE_URLS).
+            this.ruta=sis.url ?? '';
+            this.tipoSistema=toNumber(sis.tipsis, 0);
         } else{
             this.isNew=true;
         }
@@ -71,14 +72,14 @@ export class MUsuarioSistema extends MBasicModel{
 
     public dataInterface():IUsuarioSistema{
         return{
-            id_empresa: this.idEmpresa.toString(), 
-            id_usuario: this.idUsuario.toString(), 
+            id_usuario: this.idUsuario,
             codsis: this.codigoSistema,
-            nomsis: this.nombreSistema, 
-            estsis: this.estausSistema.toString(), 
-            imgsis: this.imagenSistema, 
-            accsis: this.ruta, 
-            tipsis: this.tipoSistema.toString(), 
+            nomsis: this.nombreSistema,
+            estsis: this.estSistema.toString(),
+            imgsis: this.imagenSistema,
+            accsis: this.ruta,
+            tipsis: this.tipoSistema,
+            url: this.ruta || null,
         }
     }
 
