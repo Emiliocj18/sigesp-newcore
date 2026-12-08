@@ -1,0 +1,17 @@
+<div class="container">
+  <!-- HEADER -->
+  <div class="header mainColor">
+    <h2 mat-dialog-title>{{ dialogData.title }}</h2>
+  </div>
+
+  @if (dialogData.message) {
+    <div class="body">
+      <p class="message">{{ dialogData.message }}</p>
+    </div>
+  }
+
+  <div class="buttons">
+    <button mat-raised-button class="cancel" (click)="closeDialog(false)">Cancelar</button>
+    <button mat-raised-button color="primary" class="accept" (click)="closeDialog(true)">Aceptar</button>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+{
+  "name": "@sigespv5/sigesp-core",
+  "version": "5.0.0",
+  "description": "Core de SIGESP para Angular 22",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Emiliocj18/sigesp-core.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/material": "^22.0.0",
+    "@angular/material-moment-adapter": "^22.0.0",
+    "rxjs": "^7.8.0",
+    "sweetalert2": "^11.0.0",
+    "moment": "^2.30.1"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "tslib": "^2.6.3"
+  },
+  "sideEffects": false,
+  "files": [
+    "fesm2022/*.mjs",
+    "types/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ]
+}
