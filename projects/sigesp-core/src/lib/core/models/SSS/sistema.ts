@@ -1,5 +1,5 @@
 import { MBasicModel, toNumber } from '../basic-model.model';
-import { ISistema, IUsuarioSistema } from '../../interfaces/Sistema';
+import { ISistema, IUsuarioSistema, IUsuarioSistemaInput } from '../../interfaces/Sistema';
 import { MUserDetail } from './userDetail.model';
 
 export class MSistema extends MBasicModel{
@@ -56,15 +56,15 @@ export class MUsuarioSistema extends MBasicModel{
     public tipoSistema: number= 0;
 
 
-    constructor(sis?: IUsuarioSistema){
+    constructor(sis?: IUsuarioSistemaInput){
         super();
         if(sis){
             this.idEmpresa= toNumber(sis.id_empresa, 0);
             this.idUsuario= toNumber(sis.id_usuario, 0);
             this.codigoSistema=sis.codsis;
-            this.nombreSistema=sis.nomsis;
+            this.nombreSistema=sis.nomsis ?? '';
             this.estSistema=toNumber(sis.estsis, 0);
-            this.imagenSistema=sis.imgsis;
+            this.imagenSistema=sis.imgsis ?? '';
             this.accionSistema=sis.accsis ?? '';
             this.url=sis.url ?? null;
             this.tipoSistema=toNumber(sis.tipsis, 0);

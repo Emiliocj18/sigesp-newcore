@@ -71,4 +71,23 @@ describe('MUsuarioSistema', () => {
     expect(model.accionSistema).toBe('');
     expect(model.dataInterface().accsis).toBe('');
   });
+
+  it('acepta una entrada parcial con solo codsis', () => {
+    const model = new MUsuarioSistema({ codsis: 'SSS' });
+
+    expect(model.codigoSistema).toBe('SSS');
+    expect(model.nombreSistema).toBe('');
+    expect(model.imagenSistema).toBe('');
+    expect(model.accionSistema).toBe('');
+    expect(model.url).toBeNull();
+    expect(model.estSistema).toBe(0);
+    expect(model.tipoSistema).toBe(0);
+  });
+
+  it('acepta imgsis nulo y lo normaliza a cadena vacía', () => {
+    const model = new MUsuarioSistema({ ...usuarioSistema, imgsis: null });
+
+    expect(model.imagenSistema).toBe('');
+    expect(model.dataInterface().imgsis).toBe('');
+  });
 });

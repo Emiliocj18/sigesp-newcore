@@ -41,6 +41,6 @@ export {
     ILog,
     Flag,
 } from './lib/core/interfaces/Seguridad';
-export { ISistema, IUsuarioSistema } from './lib/core/interfaces/Sistema';
+export { ISistema, IUsuarioSistema, IUsuarioSistemaInput, IModuloSistemaResumen } from './lib/core/interfaces/Sistema';
 export { IConexion } from './lib/core/interfaces/Usuario';
 export { IResponse } from './lib/core/interfaces/Response';
