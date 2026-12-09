@@ -1,6 +1,9 @@
 // 0/1 tal como lo entrega el PHP legado ('0'/'1') y el backend Nest (smallint).
 export type Flag = '0' | '1' | 0 | 1;
 
+/** Estado del usuario: 1 = activo, 0 = inactivo. */
+export type Estusu = 0 | 1;
+
 export interface IConfigSSS {
     id_empresa: number | string;
     id_sss: number | string;
@@ -19,7 +22,7 @@ export interface IUserDetail {
     id_usuario?: number | string;
     id_empresa?: number | string;
     codusu: string;
-    estusu: string;
+    estusu: Estusu;
     fecblousu?: string;
     feccampwd?: string;
     fecregusu?: string;

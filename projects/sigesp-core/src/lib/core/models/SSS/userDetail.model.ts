@@ -1,5 +1,5 @@
 import { MBasicModel, toNumber } from '../basic-model.model';
-import { IUserDetail } from '../../interfaces/Seguridad';
+import { Estusu, IUserDetail } from '../../interfaces/Seguridad';
 import { MRights } from '../SSS/userRights.model';
 
 /** Columnas de `sno_personal` que complementan la ficha del usuario. */
@@ -15,6 +15,9 @@ export interface IUserPersonal {
 }
 
 export class MUserDetail extends MBasicModel {
+    /** Centinela legado de SIGESP para "esto nunca ocurrió". */
+    private static readonly NO_DATE = '1900-01-01';
+
     public id: number = 0;
     public idCompany: number=0;
     public idEnterprise:number=0;
@@ -22,11 +25,15 @@ export class MUserDetail extends MBasicModel {
     public identification: string = '';
     public username: string;
     public email: string='';
-    public status: number;
-    public blockDate: string = '1900-01-01';
-    public passDate: string = '1900-01-01';
+    /** 1 = activo, 0 = inactivo. Un usuario nuevo nace activo. */
+    public status: Estusu = 1;
+    /** Fecha de bloqueo; `1900-01-01` marca "nunca bloqueado". */
+    public blockDate: string = MUserDetail.NO_DATE;
+    /** Fecha del último cambio de contraseña; `1900-01-01` marca "nunca cambió". */
+    public passDate: string = MUserDetail.NO_DATE;
     public birthday:string = '1900-01-01';
-    public registrationDate:string = '';
+    /** Fecha de alta; `null` mientras el backend no la haya registrado. */
+    public registrationDate: string | null = null;
     public photo: string = 'default.png';
     public name: string = '';
     public notes: string = '';
@@ -50,11 +57,11 @@ export class MUserDetail extends MBasicModel {
             this.identification = user.cedusu;
             this.username = user.codusu;
             this.email = user.emausu;
-            this.status = toNumber(user.estusu);
-            this.blockDate = user.fecblousu;
-            this.passDate = user.feccampwd;
+            this.status = toNumber(user.estusu) === 1 ? 1 : 0;
+            this.blockDate = MUserDetail.toDateOrDefault(user.fecblousu);
+            this.passDate = MUserDetail.toDateOrDefault(user.feccampwd);
             this.birthday = user.fecnac;
-            this.registrationDate = user.fecregusu;
+            this.registrationDate = MUserDetail.toDateOrNull(user.fecregusu);
             this.photo = user.fotusu;
             this.name = user.nomusu;
             this.notes = user.obsusu;
@@ -69,16 +76,32 @@ export class MUserDetail extends MBasicModel {
         }
     }
 
+    private static toDateOrNull(value?: string | null): string | null {
+        const date = value?.trim();
+        return !date || date === MUserDetail.NO_DATE ? null : date;
+    }
+
+    /** Fechas de bloqueo/cambio de clave: sin valor se representa con el centinela. */
+    private static toDateOrDefault(value?: string | null): string {
+        const date = value?.trim();
+        return !date ? MUserDetail.NO_DATE : date;
+    }
+
+    /** Emite las fechas de auditoría; la de alta solo si existe. */
+    private withAuditDates(payload: IUserDetail): IUserDetail {
+        payload.fecblousu = this.blockDate;
+        payload.feccampwd = this.passDate;
+        if (this.registrationDate) payload.fecregusu = this.registrationDate;
+        return payload;
+    }
+
     /** Proyección de escritura sobre `sss_usuario`. */
     public toUsuario(): IUserDetail {
         const usuario: IUserDetail = {
             id_usuario: this.id,
             id_empresa: this.idCompany,
             codusu: this.username,
-            estusu: this.status ? '1' : '0',
-            fecblousu: this.blockDate,
-            feccampwd: this.passDate,
-            fecregusu: this.registrationDate,
+            estusu: this.status,
             fotusu: this.photo,
             obsusu: this.notes,
             usuadm: this.admin ? 1 : 0,
@@ -88,7 +111,7 @@ export class MUserDetail extends MBasicModel {
         if (this.password) {
             usuario.pwdusu = this.password;
         }
-        return usuario;
+        return this.withAuditDates(usuario);
     }
 
     /** Proyección de escritura sobre `sno_personal`. */
@@ -107,14 +130,11 @@ export class MUserDetail extends MBasicModel {
 
     /** Proyección de lectura: columnas propias + campos derivados por JOIN. */
     public turnToInterface(): IUserDetail{
-        return {
+        const detalle: IUserDetail = {
             id_usuario: this.id,
             id_empresa: this.idCompany,
             codusu: this.username,
-            estusu: this.status.toString(),
-            fecblousu: this.blockDate,
-            feccampwd:  this.passDate,
-            fecregusu: this.registrationDate,
+            estusu: this.status,
             fotusu: this.photo,
             obsusu: this.notes,
             usuadm: this.admin ? 1 : 0,
@@ -129,7 +149,8 @@ export class MUserDetail extends MBasicModel {
             telusu: this.telephone,
             cedper: this.cedula,
             derechos: this.rights.map(e => e.interface()),
-        }
+        };
+        return this.withAuditDates(detalle);
     }
 
 }
