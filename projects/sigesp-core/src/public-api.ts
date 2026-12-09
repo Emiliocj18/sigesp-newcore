@@ -11,13 +11,8 @@ export { MBasicModel } from './lib/core/models/basic-model.model';
 
 // Componentes y utilidades compartidas
 export { SharedModule } from './lib/shared/shared.module';
-export { CatalogoComponent } from './lib/shared/components/catalogo/catalogo.component';
-export { CatalogoDobleInputComponent } from './lib/shared/components/catalogo-doble-input/catalogo-doble-input.component';
-export { ConfirmComponent } from './lib/shared/components/confirm/confirm.component';
 export { IconComponent } from './lib/shared/components/icon/icon.component';
-export { TableSelectComponent } from './lib/shared/components/table-select/table-select.component';
 export { IsoCurrencyPipe } from './lib/shared/pipes/iso-currency.pipe';
-export { customPaginator } from './lib/shared/material/customPaginator';
 
 // Modelos SSS
 export { MUsuario } from './lib/core/models/SSS/user.model';

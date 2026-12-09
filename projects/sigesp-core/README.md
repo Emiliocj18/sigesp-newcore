@@ -86,18 +86,11 @@ repositorio.
 
 ## Notificaciones
 
-`showToastSuccess()` y `showToastError()` ahora usan `MatSnackBar`. Para
-personalizar el color, define en los estilos globales del consumidor:
+El core ya no depende de Angular Material. `showToastSuccess()` y
+`showToastError()` se eliminaron junto con `MatSnackBar`: cada consumidor define
+su propio sistema de toasts (por ejemplo, con Tailwind).
 
-```scss
-.sigesp-snackbar-success {
-  --mdc-snackbar-container-color: #2e7d32;
-}
-
-.sigesp-snackbar-error {
-  --mdc-snackbar-container-color: #c62828;
-}
-```
+`IconComponent` usa la fuente `material-icons`, que debe cargar el consumidor.
 
 ## Cambios 6.0.0 — esquema SigespV5
 
@@ -115,6 +108,12 @@ servicio.
 - `getSistemas()` → `GET /queries/sss/sistemas`, `Observable<MUsuarioSistema[]>`.
 - `getJsonMenu(sistema)` → `GET /queries/sss/menu` (el usuario sale del JWT).
 - `getPerfilSistema()` eliminado; `getPerfilNoComponent()` obsoleto.
+- Angular Material eliminado del core: se retiraron `MatDialog`, `MatSnackBar`,
+  los diálogos `Catalogo`/`CatalogoDobleInput`/`Confirm`/`TableSelect` y
+  `customPaginator`. `SharedModule` solo exporta `IconComponent` e `IsoCurrencyPipe`.
+- `showToastSuccess()`, `showToastError()`, `openDialogMultiSelect()`,
+  `openDialogConfirm()`, `openCatalogoGenerico()` y `openCatalogoDosInputs()`
+  eliminados. El consumidor provee sus propios toasts y diálogos.
 
 ### Modelo ↔ columna
 

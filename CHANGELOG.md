@@ -23,6 +23,13 @@
 - **`MUserDetail`** separa proyecciones: `toUsuario()` (`sss_usuario`),
   `toPersonal()` (`sno_personal`) y `turnToInterface()` (lectura con JOIN). La
   contraseña deja de transportarse en las lecturas.
+- **Angular Material eliminado del core.** Se retiraron `MatDialog` y
+  `MatSnackBar`, junto con los diálogos `Catalogo`, `CatalogoDobleInput`,
+  `Confirm`, `TableSelect` y `customPaginator`. `SharedModule` solo exporta
+  `IconComponent` e `IsoCurrencyPipe`.
+- **Métodos de UI eliminados:** `showToastSuccess()`, `showToastError()`,
+  `openDialogMultiSelect()`, `openDialogConfirm()`, `openCatalogoGenerico()` y
+  `openCatalogoDosInputs()`. El consumidor provee toasts y diálogos propios.
 
 ### Otros cambios
 

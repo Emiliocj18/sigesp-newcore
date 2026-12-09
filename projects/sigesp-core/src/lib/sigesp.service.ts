@@ -1,10 +1,8 @@
 import { Inject, Injectable, Optional } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError, firstValueFrom } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { map, catchError, retry } from 'rxjs/operators';
 import { AbstractControl, UntypedFormGroup } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import Swal from 'sweetalert2';
 import { MUsuario } from './core/models/SSS/user.model';
 import { MUsuarioSistema } from './core/models/SSS/sistema';
@@ -14,13 +12,8 @@ import { MLog } from './core/models/SSS/log.model';
 import { IConexion, IConexionDB } from './core/interfaces/Usuario';
 import { IUsuarioSistema } from './core/interfaces/Sistema';
 import { IResponse } from './core/interfaces/Response';
-import { ICatalogo, filterData } from './core/interfaces/Catalogo';
 import { SIGESP_CRYPTO_CONFIG, SigespCryptoConfig } from './core/tokens/sigesp-crypto.config';
 import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
-import { CatalogoComponent } from './shared/components/catalogo/catalogo.component';
-import { CatalogoDobleInputComponent } from './shared/components/catalogo-doble-input/catalogo-doble-input.component';
-import { ConfirmComponent } from './shared/components/confirm/confirm.component';
-import { TableSelectComponent } from './shared/components/table-select/table-select.component';
 
   @Injectable({
     providedIn: 'root'
@@ -42,8 +35,6 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
   constructor(
     private http: HttpClient,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
     @Optional() @Inject(SIGESP_CRYPTO_CONFIG) private cryptoConfig: SigespCryptoConfig | null
   ) { }
 
@@ -118,71 +109,6 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
 
   
-
-
-    /**
-     * @description Abre el dialog de checkks
-     * @param columns Columnas que va a tener la tabla
-     * @param title Título de la modal
-     * @param dataSource Data que s eva a mostrar en la tabla
-     */
-    public openDialogMultiSelect(
-      // columns: string[], 
-      // title: string, 
-      // dataSource: any[],
-      // columnNames?: string[]
-      columns: string[], 
-      title: string, 
-      dataSource: any[], 
-      columnNames: string[] = null, 
-      width: string = '1000px',
-      options: {
-        hasBackdrop?: boolean,
-        disableClose?: boolean,
-       // disableMasterToggle?: boolean
-      } = {
-        disableClose: false, 
-        hasBackdrop: false, 
-      //  disableMasterToggle: false
-      }
-    ): Promise<any[]> {
-      let dialogRef = this.dialog.open(TableSelectComponent, {
-        data: {
-          title: title,
-          columns: columns,
-          dataSource: dataSource,
-          columnNames,
-         // disableMasterToggle: options.disableMasterToggle
-        },
-        width: width,
-        maxHeight: '90vh',
-        hasBackdrop: options.hasBackdrop,
-        disableClose: options.disableClose
-      });
-
-      return firstValueFrom(dialogRef.afterClosed());
-    }
-
-
-    /**
-     * @description Abre un dialog de confirmación
-     * @param title Título de la modal de confirm
-     * @param message Mensaje (opcional) para el ususario
-     * @return Promise<boolean>
-     * @author Miguel Ramírez
-     */
-    public openDialogConfirm(title: string, message?: string): Promise<boolean> {
-      let dialogRef = this.dialog.open(ConfirmComponent, {
-        data: {
-          title: title,
-          message: (message) ? message : null
-        },
-        width: '1000px',
-        maxHeight: '90vh'
-      });
-
-      return firstValueFrom(dialogRef.afterClosed());
-    }
 
 
     /**
@@ -320,72 +246,6 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
 
 
     /**
-     * @description Abre una modal génerica
-     * @param columns Columnas que va a tener la tabla
-     * @param title Título del dialog
-     * @param dataSource Data que se va a mostrar en la tabla
-     * @return Promise<any>
-     * @author Miguel Ramírez
-     */
-    public async openCatalogoGenerico(
-      columns: string[], 
-      title: string, 
-      dataSource: any[], 
-      columnNames: string[] = null, 
-      width: string = '1000px',
-      options: {
-        hasBackdrop?: boolean,
-        disableClose?: boolean
-      } = {disableClose: false, hasBackdrop: false}
-    ): Promise<any> {
-      let dialogRef = this.dialog.open(CatalogoComponent, {
-        data: {
-          columns,
-          title,
-          dataSource,
-          columnNames
-        } as ICatalogo,
-        width: width,
-        maxHeight: '90vh',
-        hasBackdrop: options.hasBackdrop ? options.hasBackdrop : false,
-        disableClose: options.disableClose ? options.disableClose : false,
-      });
-      return firstValueFrom(dialogRef.afterClosed());
-    }
-
-
-    /**
-     * @description Abre una modal génerica con 2 inputs
-     * @param columns Columnas que va a tener la tabla
-     * @param title Título del dialog
-     * @param dataSource Data que se va a mostrar en la tabla
-     * @return Promise<any>
-     * @author Carlos Albornoz
-     */
-    public async openCatalogoDosInputs(
-      columns: string[],
-      title: string, 
-      dataSource: any[], 
-      filterData: filterData[],
-      columnNames: string[] = null,
-      width: string = "1000px"
-    ): Promise<any> {
-      let dialogRef = this.dialog.open(CatalogoDobleInputComponent, {
-        data: {
-          columns,
-          title,
-          dataSource,
-          columnNames,
-          filterData
-        } as ICatalogo,
-        width: width,
-        maxHeight: '90vh'
-      });
-      return firstValueFrom(dialogRef.afterClosed());
-    }
-
-  
-    /**
      * @description Obtiene los sistemas activos asignados al usuario del token
      * @return Observable<MUsuarioSistema[]>
      * @author Carlos Albornoz
@@ -485,38 +345,6 @@ import { TableSelectComponent } from './shared/components/table-select/table-sel
         this.URL = conexion.servidor;
       }
 
-    }
-
-
-    /**
-     * @description Muestra un toast de success
-     * @param message Mensaje que se va a mostrar
-     * @return void
-     * @author Miguel Ramírez
-     */
-    public showToastSuccess(message: string): void {
-      this.snackBar.open(message, 'Cerrar', {
-        duration: 3000,
-        panelClass: 'sigesp-snackbar-success',
-        horizontalPosition: 'end',
-        verticalPosition: 'top',
-      });
-    }
-
-
-    /**
-     * @description Muestra un toast de error
-     * @param message Mensaje que se va a mostrar
-     * @return void
-     * @author Miguel Ramírez
-     */
-    public showToastError(message: string): void {
-      this.snackBar.open(message, 'Cerrar', {
-        duration: 5000,
-        panelClass: 'sigesp-snackbar-error',
-        horizontalPosition: 'end',
-        verticalPosition: 'top',
-      });
     }
 
 
