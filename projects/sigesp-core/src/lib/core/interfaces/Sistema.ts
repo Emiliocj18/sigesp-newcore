@@ -22,7 +22,8 @@ export interface IUsuarioSistema {
     nomsis: string;
     estsis: string;
     imgsis: string;
-    accsis: string;
+    /** Código de acción legado de `sss_sistema.accsis`; no es una URL. */
+    accsis: string | null;
     tipsis: number;
     /** URL del módulo resuelta por entorno (SSO_MODULE_URLS), no `accsis`. */
     url?: string | null;

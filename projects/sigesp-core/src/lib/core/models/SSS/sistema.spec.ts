@@ -40,25 +40,35 @@ const usuarioSistema: IUsuarioSistema = {
 };
 
 describe('MUsuarioSistema', () => {
-  it('usa la url del backend (SSO_MODULE_URLS) como ruta', () => {
+  it('separa accionSistema (accsis) de la url del backend', () => {
     const model = new MUsuarioSistema(usuarioSistema);
 
-    expect(model.ruta).toBe('http://localhost:4201');
+    expect(model.accionSistema).toBe('SSS');
+    expect(model.url).toBe('http://localhost:4201');
     expect(model.estSistema).toBe(1);
   });
 
-  it('dataInterface() no envía id_empresa', () => {
+  it('dataInterface() no envía id_empresa y conserva cada campo', () => {
     const result = new MUsuarioSistema(usuarioSistema).dataInterface() as IUsuarioSistema & {
       id_empresa?: unknown;
     };
 
     expect(result.id_empresa).toBeUndefined();
+    expect(result.accsis).toBe('SSS');
     expect(result.url).toBe('http://localhost:4201');
   });
 
-  it('dataInterface() devuelve url null cuando el módulo no está configurado', () => {
+  it('conserva accsis cuando el módulo no tiene url configurada', () => {
     const result = new MUsuarioSistema({ ...usuarioSistema, url: null }).dataInterface();
 
     expect(result.url).toBeNull();
+    expect(result.accsis).toBe('SSS');
+  });
+
+  it('normaliza accsis nulo a cadena vacía', () => {
+    const model = new MUsuarioSistema({ ...usuarioSistema, accsis: null });
+
+    expect(model.accionSistema).toBe('');
+    expect(model.dataInterface().accsis).toBe('');
   });
 });

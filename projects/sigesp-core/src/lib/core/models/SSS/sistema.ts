@@ -49,7 +49,10 @@ export class MUsuarioSistema extends MBasicModel{
     public nombreSistema: string= '';
     public estSistema: number= 0;
     public imagenSistema: string= '';
-    public ruta: string= '';
+    /** Código de acción legado (`accsis`); no es una URL. */
+    public accionSistema: string= '';
+    /** URL del módulo resuelta por entorno; `null` = no configurado. */
+    public url: string | null = null;
     public tipoSistema: number= 0;
 
 
@@ -62,8 +65,8 @@ export class MUsuarioSistema extends MBasicModel{
             this.nombreSistema=sis.nomsis;
             this.estSistema=toNumber(sis.estsis, 0);
             this.imagenSistema=sis.imgsis;
-            // La URL del módulo la resuelve el backend (SSO_MODULE_URLS).
-            this.ruta=sis.url ?? '';
+            this.accionSistema=sis.accsis ?? '';
+            this.url=sis.url ?? null;
             this.tipoSistema=toNumber(sis.tipsis, 0);
         } else{
             this.isNew=true;
@@ -77,9 +80,9 @@ export class MUsuarioSistema extends MBasicModel{
             nomsis: this.nombreSistema,
             estsis: this.estSistema.toString(),
             imgsis: this.imagenSistema,
-            accsis: this.ruta,
+            accsis: this.accionSistema,
             tipsis: this.tipoSistema,
-            url: this.ruta || null,
+            url: this.url,
         }
     }
 
