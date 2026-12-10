@@ -1,4 +1,4 @@
-  export interface IConexion {
+export interface IConexion {
     servidor: string,
     usuario: IUsuario
 }
@@ -7,9 +7,11 @@ export interface IUsuario {
     id_enterprise:string,
     nombre: string,
     apellido: string,
-    conexionDB: IConexionDB,
+    /** @deprecated El módulo no recibe credenciales de BD; el SSO es la fuente. */
+    conexionDB?: IConexionDB,
     empresa: IEmpresa,
-    token: string,
+    /** @deprecated El token lo gestiona `@sigespv5/sso`; no se serializa. */
+    token?: string,
     foto: string,
     id_usuario: string,
     procede?: string,
@@ -21,14 +23,22 @@ export interface IUsuario {
     fuente?:string,
 }
 
+/** Gestor de base de datos del tenant, tal como lo entrega el backend. */
+export interface IGestor {
+    nombrebase: string,
+    l_usuario: string,
+    [key: string]: unknown
+}
+
 export interface IConexionDB {
     baseDeDatos: string,
     baseDeDatosHR: string,
     baseDeDatosMig: string,
-    gestor: string, 
+    gestor: IGestor | null,
     login: string,
     nombre: string,
-    password: string,
+    /** @deprecated Nunca se persiste ni se devuelve al cliente. */
+    password?: string,
     puerto: string,
     servidor: string
 }

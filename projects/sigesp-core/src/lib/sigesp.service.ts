@@ -6,12 +6,7 @@ import { AbstractControl, UntypedFormGroup } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { MUsuario } from './core/models/SSS/user.model';
 import { MUsuarioSistema } from './core/models/SSS/sistema';
-import { MConfigSSS } from './core/models/SSS/securityConfiguration.model';
-import { MComponent } from './core/models/SSS/component.model';
-import { MLog } from './core/models/SSS/log.model';
-import { IConexion, IConexionDB } from './core/interfaces/Usuario';
 import { IUsuarioSistema } from './core/interfaces/Sistema';
-import { IResponse } from './core/interfaces/Response';
 import { SIGESP_CRYPTO_CONFIG, SigespCryptoConfig } from './core/tokens/sigesp-crypto.config';
 import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
@@ -21,15 +16,32 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
   export class SigespService {
 
 
-    public usuarioActivo: MUsuario = null;
+    private _usuarioActivo: MUsuario | null = null;
+    private _url = '';
 
-    public URL: string;
+    /**
+     * Usuario asociado al servicio.
+     * @deprecated El SSO es la fuente de la sesión; usa `@sigespv5/sso`.
+     */
+    public get usuarioActivo(): MUsuario | null {
+      return this._usuarioActivo;
+    }
 
-    public currentComponent: MComponent = null;
+    public set usuarioActivo(value: MUsuario | null) {
+      this._usuarioActivo = value;
+    }
 
-    public userMenu  = null;
- 
-    public ip_adress = '127.0.0.1';
+    /**
+     * URL base de las peticiones.
+     * @deprecated Usa `environment.apiUrl`; el interceptor resuelve host y token.
+     */
+    public get URL(): string {
+      return this._url;
+    }
+
+    public set URL(value: string) {
+      this._url = normalizeUrl(value);
+    }
 
 
 
@@ -59,56 +71,6 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
         date.getDate() >= 10 ? date.getDate() : `0${date.getDate()}`
       }`
     }
-
-
-    /**
-     * @description Obtiene las configuraciones de Seguridad
-     * @deprecated El backend Nest aún no expone `GET /queries/sss/config`.
-     * @return Observable<IResponse>
-     * @author Carlos Albornoz
-     */
-    public getConfigSSS(idEnterprise:number=0): Observable<IResponse> {
-
-      return this.http.get<IResponse>(`${this.URL}/dao/sss/seguridad_config_dao.php?e=${idEnterprise}`,
-      { headers: this.getHttpHeaders() }).pipe(
-        retry(3),
-        catchError(this.handlerError),
-        map((resp: IResponse) => {
-          if (resp.success) {
-            resp.data = new MConfigSSS(resp.data)
-          }
-          return resp
-        })
-      );
-    }
-
-
-    /**
-     * @description Obtiene los componentes (árbol de menú) del sistema
-     * @deprecated El backend Nest aún no expone `GET /queries/sss/componentes`.
-     */
-    public getComponents(systemCode: string = null, permit: boolean): Observable<IResponse>{
-
-      return this.http.get<IResponse>(
-        `${this.URL}/dao/sss/componentes_dao.php?${systemCode ? `codsis=${systemCode}${
-          permit ? `&permit=true` : ''
-        }` : ''}`,
-        { headers: this.getHttpHeaders() }
-      ).pipe(
-  
-        map(res => {
-          if (res.success) {
-            res.data = res.data.map(e => new MComponent(e));
-          }
-          return res;
-        })
-      )
-  
-    }
-
-
-
-  
 
 
     /**
@@ -261,44 +223,11 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
 
 
-    /**
-     * @description Obtiene un Usuario segun su ID
-     * @deprecated El backend Nest solo expone el listado `GET /queries/sss/usuarios`.
-     * @return Observable<IResponse>
-     * @author Carlos Albornoz
-     */
-    public getUserById(id: number): Observable<IResponse> {
-      return this.http.get<IResponse>(`${this.URL}/dao/sss/usuario_dao.php?id=${id}`, 
-      { headers: this.getHttpHeaders() }).pipe(
-        retry(3),
-        catchError(this.handlerError),
-        map((res: any) => {
-          if (res.success) {
-            res.data = new MUsuario(res.data);
-          }
-          return res;
-        })
-      );
-    }
+
  
 
 
-    /**
-     * @description Verifica un flag de permiso del componente actual
-     * @deprecated El backend Nest aún no expone `GET /queries/sss/derechos`.
-     */
-    public userHasRights(column:'administrador' | 'insertar' | 'actualizar' | 'consultar' 
-    | 'eliminar' | 'anular' |'descargar' | 'ejecutar' | 'imprimir' 
-    | 'enviar' | 'visible'){
 
-      return this.http.get<IResponse>(
-        `${this.URL}/dao/sss/derechos_usuario_dao.php?idComponent=${
-          this.currentComponent.id
-        }&column=${column}`, 
-        { headers: this.getHttpHeaders() }
-      )
-
-    }
  
 
 
@@ -306,10 +235,14 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
      * @description Retorna los headers para hacer las peticiones
      * @params type: Tipo MIME permitido por defecto se toma application/json
      * @return HttpHeaders
+     * @deprecated El consumidor autentica con `@sigespv5/sso` (interceptor Bearer + cookie).
      * @author Miguel Ramírez
      * @date-update: 15-06-2022 
      */
     public getHttpHeaders(type:string = 'application/json'): HttpHeaders { 
+      if (!this.URL) {
+        throw new Error('SigespService: URL no configurada');
+      }
       if (!this.usuarioActivo?.token) {
         throw new Error('No hay sesión activa: falta el token del usuario');
       }
@@ -322,8 +255,9 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
 
     /**
-     * @description Obtiene el servidor guardado en el sessionStorage
+     * @description Obtiene la URL base configurada
      * @return string
+     * @deprecated Usa `environment.apiUrl`.
      * @author Miguel Ramírez
      */
     public getServer(): string {
@@ -332,23 +266,6 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
 
     /**
-     * @description Obtiene el usuario guardado en el sessionStorage
-     * @return MUsuario
-     * @author Miguel Ramírez
-     */
-    public async getUser() {
-      let conexion: IConexion = await (sessionStorage.getItem('user')) ? JSON.parse(atob(sessionStorage.getItem('user'))) : null;
-      //console.log(conexion)
-      // debugger
-      if (conexion) {
-        this.usuarioActivo = new MUsuario(conexion.usuario);
-        this.URL = conexion.servidor;
-      }
-
-    }
-
-
-      /**
      * @description Muestra un sweetalert2 de éxito
      * @param message Mensaje que se va a mostrar
      * @return void
@@ -382,26 +299,10 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
 
     /**
-     * @description Guarda el usuario logueado en el SessionStorage
-     * @param user Usuario que se va a guardar en el SessionStorage
+     * @description Setea la URL base de las peticiones
+     * @param url URL donde se van a realizar las peticiones
      * @return void
-     * @author Miguel Ramírez
-     */
-    public saveUser(data: IConexion): void {
-      this.usuarioActivo = new MUsuario(data.usuario);
-      this.URL = data.servidor;
-      const session: IConexion = {
-        servidor: data.servidor,
-        usuario: { ...data.usuario, conexionDB: stripDbPassword(data.usuario.conexionDB) }
-      };
-      sessionStorage.setItem('user', btoa(JSON.stringify(session)));
-    }
-
-
-    /**
-     * @description Sete a la url a la cual se le van a realizar peticiones al backEnd
-     * @param url URl donde se van a realizar las peticiones
-     * @return void
+     * @deprecated Usa `environment.apiUrl`.
      * @author Miguel Ramírez
      */
     public setUrl(url: string): void {
@@ -410,32 +311,12 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
 
     /**
-     * @description Inicializa el servicio de sigesp
+     * @description Limpia la sesión y la URL del servicio
      * @return void
-     * @author Miguel Ramírez
      */
-    public init(): void {
-      // Verificamos si hay un usuario en la sessionStorage, esto es necesario para recargar la página
-      if (sessionStorage.getItem('user')) {
-        // console.log(sessionStorage.getItem('user'))
-        this.getUser();
-      }
-    }
-
-
-    /**
-     * @description Verifica si un usuario está logueado
-     * @return Promise<boolean>
-     * @author Miguel Ramírez
-     */
-    public async isLogged(): Promise<boolean> {
-      return new Promise((resolve, reject) => {
-        if (sessionStorage.getItem('user')) {
-          resolve(true)
-        } else {
-          resolve(false)
-        }
-      })
+    public clearSession(): void {
+      this._usuarioActivo = null;
+      this._url = '';
     }
 
 
@@ -446,17 +327,6 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
 
        /**
        * @description Obtiene el Json Menu para el usuario del token segun su permisologia del Sistema
-       * @deprecated El backend resuelve el usuario desde el JWT; usa `getJsonMenu(sistema)`.
-       * @return Json data
-       * @author Ing. Wilmer Briceno
-       */
-          public getPerfilNoComponent(sistema:string){
-            return this.getJsonMenu(sistema);
-       }
-
-  
-       /**
-       * @description Obtiene el Json Menu para el usuario del token segun su permisologia del Sistema
        * @param sistema Código del sistema (codsis, 3 caracteres)
        * @return Json data
        * @author Ing. Wilmer Briceno
@@ -464,33 +334,13 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
         public getJsonMenu(sistema:string){
           return this.http.get(`${this.URL}/queries/sss/menu?sistema=${encodeURIComponent(sistema)}`,
           { headers: this.getHttpHeaders() }).pipe(          
-            map((res: any) => { 
-               this.userMenu = res;
-               return this.userMenu;
-             })
+            map((res: any) => res)
           );
         
         }
 
 
-         /**
-      * @description Registra una entrada de auditoría
-      * @deprecated El backend Nest aún no expone `POST /queries/sss/log`.
-      * @return Json data
-      * @author Ing. Wilmer Briceno
-      */
-      public log(body: MLog ){  
 
-        return this.http.post(`${this.URL}/dao/sss/log_dao.php`, body , {
-              headers: this.getHttpHeaders()
-        }).pipe(  
-          map((res: any) => {  
-                  
-              return res;
-          })
-        )
-    
-    }
 
 
   
@@ -541,51 +391,10 @@ import { decryptAes, encryptAes } from './core/crypto/aes-cipher';
           }   
           return false; 
      }
-
-
- /**
-    * @description Obtiene el Ip del cliente
-    * @return Json data
-    * @author Ing. Wilmer Briceno
-    */
-  public getIPAddress(){  
-
-    return this.http.get("http://api.ipify.org/?format=json") 
-    .pipe(
-      catchError((err) => {
-        sessionStorage.setItem('ip_adress', '127.0.0.1');
-        return throwError(err);    //Rethrow it back to component
-      })
-    );
-    
-  }
-
- /**
-  * @description Obtiene el Ip del cliente
-  * @return Json data
-  * @author Ing. Wilmer Briceno
-  */
-  public setIpAdress(){
-    this.getIPAddress().subscribe( (resp: any)   => {
-         sessionStorage.setItem('ip_adress', resp.ip);
-         this.ip_adress = resp.ip;
-    });  
-  }
- 
- /**
-  * @description Obtiene el Ip del cliente
-  * @return Json data
-  * @author Ing. Wilmer Briceno
-  */
-  public getIpAdress(){
-    this.ip_adress = sessionStorage.getItem('ip_adress');  
-  }
 }
 
-/**
- * Base64 no cifra: la contraseña de la conexión nunca debe persistirse en el
- * navegador. Solo se conserva la identidad y el token.
- */
-function stripDbPassword(conexion: IConexionDB): IConexionDB {
-  return conexion ? { ...conexion, password: '' } : conexion;
+/** Normaliza la URL base: sin espacios y sin barra final. */
+function normalizeUrl(value: string): string {
+  return String(value ?? '').trim().replace(/\/+$/, '');
 }
+

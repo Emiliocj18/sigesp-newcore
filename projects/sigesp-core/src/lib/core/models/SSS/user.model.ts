@@ -23,7 +23,6 @@ export class MUsuario extends MBasicModel{
     public carpeta?:string;
     public sistema?:string;
     public fuente?:string;
-    private data: IUsuario = null;
 
     constructor(user?: IUsuario) {
         super();
@@ -43,7 +42,6 @@ export class MUsuario extends MBasicModel{
             this.carpeta = user.carpeta;
             this.sistema = user.sistema;
             this.fuente = user.fuente;
-            this.data = user;
         } else {
             this.isNew=true;
         }
@@ -51,17 +49,16 @@ export class MUsuario extends MBasicModel{
     }
 
 
+    /**
+     * Snapshot del usuario sin credenciales.
+     * @deprecated La sesión real vive en `@sigespv5/sso` (`SsoSessionStore`).
+     */
     public getInterface(): IUsuario {
-        if (this.data) {
-            return this.data;
-        }
-        return {
+        const snapshot: IUsuario = {
             id_enterprise: this.enterprise.toString(),
             nombre: this.nombre,
             apellido: this.apellido,
-            conexionDB: this.conexionDB,
             empresa: this.empresa,
-            token: this.token,
             foto: this.foto,
             id_usuario: this.id.toString(),
             procede: this.procede,
@@ -72,5 +69,18 @@ export class MUsuario extends MBasicModel{
             sistema: this.sistema,
             fuente: this.fuente,
         };
+
+        if (this.conexionDB) {
+            snapshot.conexionDB = withoutPassword(this.conexionDB);
+        }
+
+        return snapshot;
     }
+}
+
+/** La contraseña de la conexión nunca se devuelve al cliente. */
+function withoutPassword(conexion: IConexionDB): IConexionDB {
+    const copy: IConexionDB = { ...conexion };
+    delete copy.password;
+    return copy;
 }

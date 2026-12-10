@@ -1,6 +1,11 @@
 import { MBasicModel, toNumber } from '../basic-model.model';
 import { IRights } from '../../interfaces/Seguridad'
 
+/**
+ * Derecho por usuario o grupo sobre un componente.
+ * @deprecated Para páginas nuevas usa DTOs planos (`IRights`); el árbol se
+ * reconstruye en el consumidor a partir de `children`.
+ */
 export class MRights extends MBasicModel {
 
     public id: number = null;
@@ -103,6 +108,9 @@ export class MRights extends MBasicModel {
             id_padre: this.fatherId ?? 0,
             id_grupo: this.groupId ?? undefined,
             id_usuario: this.userId ?? undefined,
+            children: this.children.map(e => e.interface()),
+            icono: this.icon,
+            nomcom: this.componentName,
         }
     }
 

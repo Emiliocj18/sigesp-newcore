@@ -50,9 +50,43 @@ describe('MComponent', () => {
   });
 
   it('marca isNew y omite id_component cuando no hay datos', () => {
-    const result = new MComponent().interface();
+    const component = new MComponent();
+    component.internalName = 'usuarios';
+    component.url = '/sss/usuarios';
+
+    const result = component.interface();
 
     expect(result.isNew).toBe(true);
     expect(result.id_component).toBeNull();
+  });
+
+  it('normaliza tipo a 0 o 1', () => {
+    expect(new MComponent(row).type).toBe(0);
+    expect(new MComponent({ ...row, tipo: '1' }).type).toBe(1);
+    expect(new MComponent({ ...row, tipo: 1 }).type).toBe(1);
+  });
+
+  it('lanza si falta nomintcom', () => {
+    const component = new MComponent({ ...row, nomintcom: '' });
+
+    expect(() => component.interface()).toThrow(/falta nomintcom/);
+  });
+
+  it('lanza si falta url', () => {
+    const component = new MComponent({ ...row, url: '   ' });
+
+    expect(() => component.interface()).toThrow(/falta url/);
+  });
+
+  it('serializa el árbol de children', () => {
+    const component = new MComponent({
+      ...row,
+      children: [{ ...row, id_component: '461', id_padre: '460' }],
+    });
+
+    const result = component.interface();
+
+    expect(result.children?.length).toBe(1);
+    expect(result.children?.[0].id_component).toBe(461);
   });
 });

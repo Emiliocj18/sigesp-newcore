@@ -4,8 +4,10 @@ Core compartido de SIGESP para Angular 22.
 
 ## Alcance
 
-La API pública se limita al dominio de Seguridad (SSS) y a las utilidades
-compartidas: sesión, cifrado AES, notificaciones, diálogos y `SharedModule`.
+La API pública se limita al dominio de Seguridad (SSS), el cifrado AES y las
+utilidades compartidas (`SharedModule`, `IconComponent`, `IsoCurrencyPipe`).
+No incluye sesión, notificaciones ni diálogos: eso lo aporta el consumidor
+(`@sigespv5/sso` y sus propios componentes).
 No incluye modelos ni servicios de CFG, CXP, RPC, SCB, SCG, SFV, SIV, SNO, SOC,
 SPG ni STB.
 
@@ -92,7 +94,37 @@ su propio sistema de toasts (por ejemplo, con Tailwind).
 
 `IconComponent` usa la fuente `material-icons`, que debe cargar el consumidor.
 
-## Cambios 6.0.0 — esquema SigespV5
+## Contrato PHP retirado (6.0.0)
+
+El core ya no habla con `/dao/*.php`. Si vienes de 5.x, esta tabla resume qué
+usar en su lugar:
+
+| Antes | Ahora |
+|---|---|
+| `sigesp.currentComponent` | estado de navegación del módulo |
+| `sigesp.getConfigSSS()` | `GET /queries/sss/config` |
+| `sigesp.getComponents(..., true)` | `GET /queries/sss/menu?sistema=SSS` |
+| `sigesp.getUserById(id)` | `GET /queries/sss/usuarios` |
+| `sigesp.userHasRights(...)` | `GET /queries/sss/derechos` |
+| `sigesp.log(body)` | auditoría en el backend |
+| `sigesp.getPerfilNoComponent(s)` | `sigesp.getJsonMenu(s)` |
+| `sigesp.saveUser()`, `getUser()`, `init()`, `isLogged()` | `@sigespv5/sso` |
+| `sigesp.URL`, `usuarioActivo`, `getHttpHeaders()` | `environment.apiUrl` + `ssoInterceptor` |
+
+`URL`, `usuarioActivo`, `setUrl()`, `getServer()` y `getHttpHeaders()` siguen
+existiendo marcados `@deprecated`; se retiran en 7.0.0. `URL` y `usuarioActivo`
+son getters/setters, y `clearSession()` los limpia en el logout.
+
+### Modelos
+
+- `MUserDetail.identification` desaparece: usa `cedula`.
+- `MComponent.type` es `0 | 1` y `interface()` lanza error si falta
+  `nomintcom`, `url` o el `tipo` no es 0/1.
+- `MRights.interface()` emite `children`, `icono` y `nomcom`.
+- `MUsuario.getInterface()` no devuelve `token` ni `conexionDB.password`.
+- `IConexionDB.gestor` es `IGestor` (`{ nombrebase, l_usuario }`).
+
+## Cambios 6.0.0 - esquema SigespV5
 
 Adapta modelos y servicio al esquema nuevo y al contrato JSON plano de Nest.
 Es un breaking change: cambian nombres de propiedades públicas y firmas del
@@ -141,5 +173,5 @@ servicio.
 ## Notas
 
 - Paquete privado del equipo.
-- Aún no publicado en el registry; el nombre definitivo es `@sigespv5/sigesp-core`.
+- Se publica en npmjs como `@sigespv5/sigesp-core`.
 - No incluye sourcemaps.

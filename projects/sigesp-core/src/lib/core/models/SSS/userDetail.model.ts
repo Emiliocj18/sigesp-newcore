@@ -22,7 +22,6 @@ export class MUserDetail extends MBasicModel {
     public idCompany: number=0;
     public idEnterprise:number=0;
     public lastName: string = '';
-    public identification: string = '';
     public username: string;
     public email: string='';
     /** 1 = activo, 0 = inactivo. Un usuario nuevo nace activo. */
@@ -54,7 +53,6 @@ export class MUserDetail extends MBasicModel {
             this.idEnterprise=toNumber(user.id_enterprise);
             this.id = toNumber(user.id_usuario);
             this.lastName = user.apeusu;
-            this.identification = user.cedusu;
             this.username = user.codusu;
             this.email = user.emausu;
             this.status = toNumber(user.estusu) === 1 ? 1 : 0;
@@ -69,7 +67,7 @@ export class MUserDetail extends MBasicModel {
             this.admin = toNumber(user.usuadm) === 1;
             this.ultcon=user.ultcon;
             this.id_personal= toNumber(user.id_personal);
-            this.cedula= user.cedper;
+            this.cedula = user.cedper ?? user.cedusu ?? '';
             this.rights = user.derechos ? user.derechos.map(e => new MRights(e)) : [];
         } else {
             this.isNew = true;
@@ -121,7 +119,7 @@ export class MUserDetail extends MBasicModel {
             id_empresa: this.idCompany,
             nomper: this.name,
             apeper: this.lastName,
-            cedper: this.cedula || this.identification,
+            cedper: this.cedula,
             coreleper: this.email,
             telmovper: this.telephone,
             fecnacper: this.birthday,
@@ -142,7 +140,7 @@ export class MUserDetail extends MBasicModel {
             id_personal:this.id_personal,
             id_enterprise: this.idEnterprise,
             apeusu: this.lastName,
-            cedusu: this.identification,
+            cedusu: this.cedula,
             emausu: this.email,
             fecnac: this.birthday,
             nomusu: this.name,

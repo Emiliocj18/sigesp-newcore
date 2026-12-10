@@ -1,4 +1,4 @@
-import { IComponent } from '../../interfaces/Seguridad';
+import { ComponentType, IComponent } from '../../interfaces/Seguridad';
 import { MBasicModel, toNumber } from '../basic-model.model';
 
 export class MComponent extends MBasicModel{
@@ -8,7 +8,7 @@ export class MComponent extends MBasicModel{
     name: string = '';
     internalName: string = '';
     url: string = '';
-    type: number = 0;
+    type: ComponentType = 0;
     icon: string = '';
     order: number = 0;
     fatherId: number = null;
@@ -23,7 +23,7 @@ export class MComponent extends MBasicModel{
             this.name = comp.nomcom;
             this.internalName = comp.nomintcom;
             this.url = comp.url;
-            this.type = toNumber(comp.tipo);
+            this.type = toComponentType(comp.tipo);
             this.icon = comp.icono;
             this.order = toNumber(comp.orden);
             this.fatherId = hasValue(comp.id_padre) ? toNumber(comp.id_padre) : null;
@@ -34,7 +34,9 @@ export class MComponent extends MBasicModel{
         }
     }
 
+    /** Proyección de escritura sobre `sss_componentes`. */
     public interface(): IComponent{
+        this.validate();
 
         return {
             children: this.children.map(e => e.interface()),
@@ -53,6 +55,26 @@ export class MComponent extends MBasicModel{
 
     }
 
+    /** `nomintcom` y `url` son NOT NULL en la tabla: se validan antes de serializar. */
+    private validate(): void {
+        requireText(this.internalName, 'nomintcom');
+        requireText(this.url, 'url');
+
+        if (this.type !== 0 && this.type !== 1) {
+            throw new Error('MComponent: tipo inválido (se espera 0 o 1)');
+        }
+    }
+
+}
+
+function toComponentType(value: unknown): ComponentType {
+    return toNumber(value, 0) === 1 ? 1 : 0;
+}
+
+function requireText(value: string | null | undefined, field: string): void {
+    if (!value || !value.trim()) {
+        throw new Error(`MComponent: falta ${field}`);
+    }
 }
 
 function hasValue(value: unknown): boolean {

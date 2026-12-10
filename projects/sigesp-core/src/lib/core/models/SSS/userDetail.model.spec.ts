@@ -133,4 +133,33 @@ describe('MUserDetail', () => {
     expect(user.status).toBe(0);
     expect(user.toUsuario().estusu).toBe(0);
   });
+
+  it('usa cedper como única fuente de la cédula', () => {
+    expect(new MUserDetail(row).cedula).toBe('V123');
+  });
+
+  it('cae a cedusu cuando no hay cedper', () => {
+    const user = new MUserDetail({ ...row, cedper: undefined });
+
+    expect(user.cedula).toBe('V123');
+  });
+
+  it('deja la cédula vacía cuando no hay ninguna de las dos', () => {
+    const user = new MUserDetail({ ...row, cedper: undefined, cedusu: undefined });
+
+    expect(user.cedula).toBe('');
+  });
+
+  it('no expone identification (se unificó en cedula)', () => {
+    const user = new MUserDetail(row) as MUserDetail & { identification?: unknown };
+
+    expect(user.identification).toBeUndefined();
+  });
+
+  it('turnToInterface() emite cedusu con la cédula', () => {
+    const detalle = new MUserDetail({ ...row, cedper: 'V999', cedusu: 'V123' }).turnToInterface();
+
+    expect(detalle.cedusu).toBe('V999');
+    expect(detalle.cedper).toBe('V999');
+  });
 });

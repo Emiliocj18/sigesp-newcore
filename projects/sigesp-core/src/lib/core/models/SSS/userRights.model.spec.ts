@@ -70,4 +70,24 @@ describe('MRights', () => {
   it('marca isNew cuando no recibe fila', () => {
     expect(new MRights().isNew).toBe(true);
   });
+
+  it('interface() conserva el árbol y los metadatos del componente', () => {
+    const rights = new MRights({
+      ...row,
+      icono: 'group',
+      nomcom: 'Usuarios',
+      children: [{ ...row, id_component: 461, id_padre: 460 }],
+    });
+
+    const result = rights.interface();
+
+    expect(result.icono).toBe('group');
+    expect(result.nomcom).toBe('Usuarios');
+    expect(result.children?.length).toBe(1);
+    expect(result.children?.[0].id_component).toBe(461);
+  });
+
+  it('interface() devuelve children vacío cuando no hay hijos', () => {
+    expect(new MRights(row).interface().children).toEqual([]);
+  });
 });

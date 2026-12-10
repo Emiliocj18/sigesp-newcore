@@ -18,8 +18,8 @@
   envuelve en `IResponse` ni entrega `MSistema[]`.
 - **`SigespService.getJsonMenu(sistema)`** consume `GET /queries/sss/menu` y ya
   no recibe `id_usuario`: el backend lo resuelve desde el JWT.
-- **`getPerfilSistema()` eliminado** (duplicaba `getSistemas()`).
-  `getPerfilNoComponent()` queda obsoleto y delega en `getJsonMenu()`.
+- **`getPerfilSistema()` y `getPerfilNoComponent()` eliminados.**
+  `getJsonMenu(sistema)` es la única entrada del menú.
 - **`MUserDetail`** separa proyecciones: `toUsuario()` (`sss_usuario`),
   `toPersonal()` (`sno_personal`) y `turnToInterface()` (lectura con JOIN). La
   contraseña deja de transportarse en las lecturas.
@@ -39,14 +39,48 @@
   `codsis`↔`nomsis`, y `MUsuarioSistema` toma la URL de `SSO_MODULE_URLS`.
 - `MGroup` y `MConfigSSS` incorporan `idEmpresa` (`NOT NULL` en V5).
   `MConfigSSS` gana `interface()`.
-- `getHttpHeaders()` falla explícitamente sin sesión; `saveUser()` ya no
-  persiste la contraseña de la conexión en `sessionStorage`.
-- `MUsuario` queda marcado `@deprecated`: con Nest la identidad sale de
-  `POST /login/connect` + JWT.
+- `getHttpHeaders()` falla explícitamente sin `URL` o sin token.
+- **`saveUser()`, `getUser()`, `init()` e `isLogged()` eliminados:** el core ya
+  no lee ni escribe `sessionStorage['user']`.
+- **`MUsuario` queda `@deprecated`**: con Nest la identidad sale de
+  `POST /login/connect` + `@sigespv5/sso`. `getInterface()` ya no devuelve
+  `token` ni `conexionDB.password`.
 - Specs de mapeo fila→modelo para `MRights`, `MComponent`, `MUserDetail`,
-  `MSistema` y `MUsuarioSistema`.
-- Endpoints sin equivalente en Nest (`config`, `componentes`, `derechos`,
-  `log`, `usuarios/:id`) quedan marcados `@deprecated` sobre el contrato legado.
+  `MSistema`, `MUsuario` y `SigespService`.
+
+### Retiro del contrato PHP
+
+Ningún consumidor (`local_home1`, `sigesp_module_template`) usaba estos
+miembros, así que el core deja de arrastrar el contrato PHP:
+
+| Eliminado | Sustituto |
+|---|---|
+| `SigespService.currentComponent` | estado de navegación del consumidor |
+| `getConfigSSS()` | `GET /queries/sss/config` (Bloque 2) |
+| `getComponents()` | `GET /queries/sss/menu` |
+| `getUserById()` | `GET /queries/sss/usuarios` |
+| `userHasRights()` | `GET /queries/sss/derechos` (Bloque 2) |
+| `log()` | interceptor de auditoría en Nest (Bloque 2) |
+| `getIPAddress()`, `setIpAdress()`, `getIpAdress()` | no aplica |
+| `saveUser()`, `getUser()`, `init()`, `isLogged()` | `@sigespv5/sso` |
+
+Quedan **deprecados** (se retiran en 7.0.0): `URL`, `usuarioActivo`,
+`setUrl()`, `getServer()` y `getHttpHeaders()`. El consumidor usa
+`environment.apiUrl` y el `ssoInterceptor` del kit SSO.
+
+`URL` y `usuarioActivo` ahora son getters/setters sobre campos privados.
+`setUrl()` normaliza la barra final y `clearSession()` deja el servicio sin
+usuario ni URL (llámalo en el logout o al cambiar de tenant).
+
+### Modelos
+
+- `IGestor` tipa `IConexionDB.gestor` (`{ nombrebase, l_usuario }`); ya no hace
+  falta `as unknown as string`.
+- `IUsuario.conexionDB` y `IConexionDB.password` pasan a opcionales.
+- `MUserDetail.identification` se elimina: `cedula` es la única fuente.
+- `MComponent.type` es `ComponentType` (`0 = acción`, `1 = menú`) y
+  `interface()` valida `nomintcom`, `url` y `tipo` antes de serializar.
+- `MRights.interface()` vuelve a emitir `children`, `icono` y `nomcom`.
 
 ## 5.0.0 - Limpieza de alcance y Angular 22
 

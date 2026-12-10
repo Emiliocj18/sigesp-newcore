@@ -4,6 +4,9 @@ export type Flag = '0' | '1' | 0 | 1;
 /** Estado del usuario: 1 = activo, 0 = inactivo. */
 export type Estusu = 0 | 1;
 
+/** Naturaleza del componente (`sss_componentes.tipo`): 0 = acción, 1 = menú/padre. */
+export type ComponentType = 0 | 1;
+
 export interface IConfigSSS {
     id_empresa: number | string;
     id_sss: number | string;
