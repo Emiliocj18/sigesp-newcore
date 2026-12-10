@@ -1,6 +1,6 @@
 {
-  "name": "@sigespv5/sigesp-core",
-  "version": "6.0.0",
+  "name": "@emiliocj18/sigesp-core",
+  "version": "6.0.0-rc.1",
   "description": "Core de SIGESP para Angular 22",
   "license": "UNLICENSED",
   "repository": {
@@ -8,7 +8,7 @@
     "url": "git+https://github.com/Emiliocj18/sigesp-core.git"
   },
   "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+    "registry": "https://npm.pkg.github.com/"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"

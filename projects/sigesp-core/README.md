@@ -1,4 +1,4 @@
-# @sigespv5/sigesp-core
+# @emiliocj18/sigesp-core
 
 Core compartido de SIGESP para Angular 22.
 
@@ -19,40 +19,40 @@ SPG ni STB.
 
 ## Instalación
 
-`.npmrc` del proyecto consumidor:
+El paquete se publica en **GitHub Packages** mientras se valida. `.npmrc` del
+proyecto consumidor:
 
 ```
-@sigespv5:registry=https://registry.npmjs.org/
+@emiliocj18:registry=https://npm.pkg.github.com/
 ```
 
-Autenticación (una vez por máquina):
+El token va en el `.npmrc` del usuario (una vez por máquina), nunca en el repo:
+
+```
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+El PAT necesita el permiso `read:packages` (y `write:packages` para publicar).
+
+Instalación (línea 6.x, Angular 22). Mientras la 6.0.0 no sea final, instala la rc:
 
 ```powershell
-npm login
+npm install @emiliocj18/sigesp-core@6.0.0-rc.1
 ```
 
-Instalación (línea 6.x, Angular 22):
-
-```powershell
-npm install @sigespv5/sigesp-core@6.0.0
-```
-
-Si el módulo sigue en Angular 20, usar la línea anterior del paquete antiguo:
-
-```powershell
-npm install @emiliocj18/sigesp-core@4.0.0
-```
+Si el módulo sigue en Angular 20, usar la línea 4.x/5.x publicada en GitHub
+Packages.
 
 ## Uso
 
 ```ts
-import { MUsuario, MUsuarioSistema, IResponse } from '@sigespv5/sigesp-core';
+import { MUsuario, MUsuarioSistema, IResponse } from '@emiliocj18/sigesp-core';
 ```
 
 Importa `SharedModule` para disponer de los componentes y del pipe:
 
 ```ts
-import { SharedModule } from '@sigespv5/sigesp-core';
+import { SharedModule } from '@emiliocj18/sigesp-core';
 
 @NgModule({
   imports: [SharedModule],
@@ -66,7 +66,7 @@ export class MiModulo {}
 código. El consumidor debe proveer `SIGESP_CRYPTO_CONFIG` en el módulo raíz:
 
 ```ts
-import { SIGESP_CRYPTO_CONFIG } from '@sigespv5/sigesp-core';
+import { SIGESP_CRYPTO_CONFIG } from '@emiliocj18/sigesp-core';
 
 @NgModule({
   providers: [
@@ -173,5 +173,7 @@ servicio.
 ## Notas
 
 - Paquete privado del equipo.
-- Se publica en npmjs como `@sigespv5/sigesp-core`.
+- Publicado en GitHub Packages como `@emiliocj18/sigesp-core`.
+- Cuando las pruebas en `local_home1` y `sigesp_module_template` pasen, se
+  publicará la misma fuente en npmjs.
 - No incluye sourcemaps.
